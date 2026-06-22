@@ -9,38 +9,117 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as CourseRouteImport } from './routes/course'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as CourseIndexRouteImport } from './routes/course.index'
+import { Route as CourseDayDayNumberRouteImport } from './routes/course.day.$dayNumber'
+import { Route as CourseDayDayNumberPracticeRouteImport } from './routes/course.day.$dayNumber.practice'
 
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CourseRoute = CourseRouteImport.update({
+  id: '/course',
+  path: '/course',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CourseIndexRoute = CourseIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => CourseRoute,
+} as any)
+const CourseDayDayNumberRoute = CourseDayDayNumberRouteImport.update({
+  id: '/day/$dayNumber',
+  path: '/day/$dayNumber',
+  getParentRoute: () => CourseRoute,
+} as any)
+const CourseDayDayNumberPracticeRoute =
+  CourseDayDayNumberPracticeRouteImport.update({
+    id: '/practice',
+    path: '/practice',
+    getParentRoute: () => CourseDayDayNumberRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/course': typeof CourseRouteWithChildren
+  '/dashboard': typeof DashboardRoute
+  '/course/': typeof CourseIndexRoute
+  '/course/day/$dayNumber': typeof CourseDayDayNumberRouteWithChildren
+  '/course/day/$dayNumber/practice': typeof CourseDayDayNumberPracticeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof DashboardRoute
+  '/course': typeof CourseIndexRoute
+  '/course/day/$dayNumber': typeof CourseDayDayNumberRouteWithChildren
+  '/course/day/$dayNumber/practice': typeof CourseDayDayNumberPracticeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/course': typeof CourseRouteWithChildren
+  '/dashboard': typeof DashboardRoute
+  '/course/': typeof CourseIndexRoute
+  '/course/day/$dayNumber': typeof CourseDayDayNumberRouteWithChildren
+  '/course/day/$dayNumber/practice': typeof CourseDayDayNumberPracticeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/course'
+    | '/dashboard'
+    | '/course/'
+    | '/course/day/$dayNumber'
+    | '/course/day/$dayNumber/practice'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/dashboard'
+    | '/course'
+    | '/course/day/$dayNumber'
+    | '/course/day/$dayNumber/practice'
+  id:
+    | '__root__'
+    | '/'
+    | '/course'
+    | '/dashboard'
+    | '/course/'
+    | '/course/day/$dayNumber'
+    | '/course/day/$dayNumber/practice'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  CourseRoute: typeof CourseRouteWithChildren
+  DashboardRoute: typeof DashboardRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/course': {
+      id: '/course'
+      path: '/course'
+      fullPath: '/course'
+      preLoaderRoute: typeof CourseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +127,58 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/course/': {
+      id: '/course/'
+      path: '/'
+      fullPath: '/course/'
+      preLoaderRoute: typeof CourseIndexRouteImport
+      parentRoute: typeof CourseRoute
+    }
+    '/course/day/$dayNumber': {
+      id: '/course/day/$dayNumber'
+      path: '/day/$dayNumber'
+      fullPath: '/course/day/$dayNumber'
+      preLoaderRoute: typeof CourseDayDayNumberRouteImport
+      parentRoute: typeof CourseRoute
+    }
+    '/course/day/$dayNumber/practice': {
+      id: '/course/day/$dayNumber/practice'
+      path: '/practice'
+      fullPath: '/course/day/$dayNumber/practice'
+      preLoaderRoute: typeof CourseDayDayNumberPracticeRouteImport
+      parentRoute: typeof CourseDayDayNumberRoute
+    }
   }
 }
 
+interface CourseDayDayNumberRouteChildren {
+  CourseDayDayNumberPracticeRoute: typeof CourseDayDayNumberPracticeRoute
+}
+
+const CourseDayDayNumberRouteChildren: CourseDayDayNumberRouteChildren = {
+  CourseDayDayNumberPracticeRoute: CourseDayDayNumberPracticeRoute,
+}
+
+const CourseDayDayNumberRouteWithChildren =
+  CourseDayDayNumberRoute._addFileChildren(CourseDayDayNumberRouteChildren)
+
+interface CourseRouteChildren {
+  CourseIndexRoute: typeof CourseIndexRoute
+  CourseDayDayNumberRoute: typeof CourseDayDayNumberRouteWithChildren
+}
+
+const CourseRouteChildren: CourseRouteChildren = {
+  CourseIndexRoute: CourseIndexRoute,
+  CourseDayDayNumberRoute: CourseDayDayNumberRouteWithChildren,
+}
+
+const CourseRouteWithChildren =
+  CourseRoute._addFileChildren(CourseRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  CourseRoute: CourseRouteWithChildren,
+  DashboardRoute: DashboardRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

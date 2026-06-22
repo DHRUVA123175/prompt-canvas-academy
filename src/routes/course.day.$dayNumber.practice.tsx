@@ -7,10 +7,8 @@ import { getDay } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress-store";
 
 export const Route = createFileRoute("/course/day/$dayNumber/practice")({
-  parseParams: (p) => ({ dayNumber: Number(p.dayNumber) }),
-  stringifyParams: (p) => ({ dayNumber: String(p.dayNumber) }),
   loader: ({ params }) => {
-    const day = getDay(params.dayNumber);
+    const day = getDay(Number(params.dayNumber));
     if (!day) throw notFound();
     return { day };
   },
