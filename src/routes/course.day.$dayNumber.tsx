@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
 import { SiteHeader } from "@/components/SiteHeader";
 import { PromptBlock } from "@/components/PromptBlock";
-import { curriculum, getDay } from "@/lib/curriculum";
+import { curriculum, getDay, type CurriculumDay } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress-store";
 
 export const Route = createFileRoute("/course/day/$dayNumber")({
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/course/day/$dayNumber")({
 });
 
 function DayPage() {
-  const { day } = Route.useLoaderData();
+  const { day } = Route.useLoaderData() as { day: CurriculumDay };
   const navigate = useNavigate();
   const status = useProgress((s) => s.progress[day.dayNumber] ?? "not_started");
   const completeDay = useProgress((s) => s.completeDay);

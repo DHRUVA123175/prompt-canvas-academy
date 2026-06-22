@@ -3,7 +3,7 @@ import { ArrowLeft, Save, Sparkles, FileCode2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getDay } from "@/lib/curriculum";
+import { getDay, type CurriculumDay } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress-store";
 
 export const Route = createFileRoute("/course/day/$dayNumber/practice")({
@@ -23,7 +23,7 @@ export const Route = createFileRoute("/course/day/$dayNumber/practice")({
 });
 
 function PracticePage() {
-  const { day } = Route.useLoaderData();
+  const { day } = Route.useLoaderData() as { day: CurriculumDay };
   const [code, setCode] = useState("");
   const savePrompt = useProgress((s) => s.savePrompt);
 
