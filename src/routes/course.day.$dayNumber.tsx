@@ -2,7 +2,6 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { ArrowLeft, ArrowRight, Check, Sparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import confetti from "canvas-confetti";
-import { SiteHeader } from "@/components/SiteHeader";
 import { PromptBlock } from "@/components/PromptBlock";
 import { curriculum, getDay, type CurriculumDay } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress-store";
@@ -76,9 +75,7 @@ function DayPage() {
   };
 
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <Link
           to="/course"
           className="inline-flex items-center gap-1.5 text-sm text-[var(--color-text-muted)] hover:text-foreground"
@@ -289,8 +286,7 @@ function DayPage() {
             </div>
           </aside>
         </div>
-      </main>
-    </div>
+    </main>
   );
 }
 

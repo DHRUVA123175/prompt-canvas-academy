@@ -2,7 +2,6 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Save, Sparkles, FileCode2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { SiteHeader } from "@/components/SiteHeader";
 import { getDay, type CurriculumDay } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress-store";
 
@@ -57,9 +56,7 @@ function PracticePage() {
   };
 
   return (
-    <div className="min-h-screen">
-      <SiteHeader />
-      <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
+    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
         <Link
           to="/course/day/$dayNumber"
           params={{ dayNumber: String(day.dayNumber) }}
@@ -169,7 +166,6 @@ function PracticePage() {
             </div>
           </div>
         </div>
-      </main>
-    </div>
+    </main>
   );
 }
