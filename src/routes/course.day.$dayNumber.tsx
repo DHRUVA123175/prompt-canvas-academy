@@ -209,6 +209,30 @@ function DayPage() {
               )}
             </div>
 
+            {status === "completed" && day.dayNumber === curriculum.length && (
+              <div
+                className="mt-8 rounded-2xl border p-6"
+                style={{
+                  borderColor: `color-mix(in oklab, ${day.accentColor} 50%, var(--color-border))`,
+                  background: `linear-gradient(135deg, color-mix(in oklab, ${day.accentColor} 15%, var(--color-surface)), var(--color-surface))`,
+                }}
+              >
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                  Course complete
+                </p>
+                <h3 className="mt-2 text-2xl font-bold">You shipped all 14 days.</h3>
+                <p className="mt-1 text-[var(--color-text-muted)]">
+                  Your completion certificate is ready to download.
+                </p>
+                <Link
+                  to="/certificate"
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-[var(--color-violet-dark)]"
+                >
+                  Get your certificate <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+            )}
+
             {/* Nav */}
             <div className="mt-10 flex items-center justify-between border-t border-border pt-6">
               {prevDay ? (

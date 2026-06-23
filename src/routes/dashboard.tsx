@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Flame, BookOpen, Sparkles, Trash2 } from "lucide-react";
+import { Flame, BookOpen, Sparkles, Trash2, Trophy } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ProgressRing } from "@/components/ProgressRing";
 import { DayCard } from "@/components/DayCard";
@@ -76,6 +76,35 @@ function Dashboard() {
                 className="mt-5 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-[var(--color-violet-dark)]"
               >
                 Resume →
+              </Link>
+            </div>
+          </section>
+        )}
+
+        {!inProgress && completedCount === curriculum.length && (
+          <section className="mt-10">
+            <div
+              className="rounded-2xl border p-6"
+              style={{
+                borderColor: "color-mix(in oklab, #F59E0B 50%, var(--color-border))",
+                background:
+                  "linear-gradient(135deg, color-mix(in oklab, #F59E0B 16%, var(--color-surface)), var(--color-surface))",
+              }}
+            >
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                <Trophy className="h-3.5 w-3.5 text-[#F59E0B]" /> Course complete
+              </div>
+              <h2 className="mt-2 text-2xl font-bold sm:text-3xl">
+                You finished all 14 days.
+              </h2>
+              <p className="mt-2 text-[var(--color-text-muted)]">
+                Download your certificate and put it somewhere visible.
+              </p>
+              <Link
+                to="/certificate"
+                className="mt-5 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-[var(--color-violet-dark)]"
+              >
+                View certificate →
               </Link>
             </div>
           </section>
