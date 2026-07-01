@@ -1,9 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Save, Sparkles, FileCode2 } from "lucide-react";
+import { ArrowLeft, Save, Sparkles, FileCode2, Wand2, Loader2, ShieldCheck } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
 import { getDay, type CurriculumDay } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress-store";
+import { validatePrompt } from "@/lib/validate-prompt.functions";
 
 export const Route = createFileRoute("/course/day/$dayNumber/practice")({
   loader: ({ params }) => {
@@ -25,6 +27,8 @@ function PracticePage() {
   const { day } = Route.useLoaderData() as { day: CurriculumDay };
   const [code, setCode] = useState("");
   const savePrompt = useProgress((s) => s.savePrompt);
+  const [feedback, setFeedback] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
   const variables = useMemo(() => {
     const found = new Set<string>();
@@ -53,6 +57,26 @@ function PracticePage() {
       content: code,
     });
     toast.success("Saved to your prompt library");
+  };
+
+  const getFeedback = async () => {
+    if (!code.trim()) {
+      toast.error("Write a prompt first");
+      return;
+    }
+    setLoading(true);
+    setFeedback(null);
+    try {
+      const res = await validatePrompt({
+        data: { dayNumber: day.dayNumber, prompt: code },
+      });
+      setFeedback(res.feedback);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Something went wrong";
+      toast.error(msg);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -96,6 +120,22 @@ function PracticePage() {
               className="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground hover:bg-[var(--color-violet-dark)]"
             >
               <Save className="h-4 w-4" /> Save
+            </button>
+            <button
+              onClick={getFeedback}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-black transition-opacity disabled:opacity-60"
+              style={{ background: day.accentColor }}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" /> Reviewing…
+                </>
+              ) : (
+                <>
+                  <Wand2 className="h-4 w-4" /> Get AI feedback
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -156,12 +196,40 @@ function PracticePage() {
               )}
             </div>
 
-            <div className="rounded-xl border border-dashed border-border bg-transparent p-5 text-sm text-[var(--color-text-muted)]">
-              <p className="font-semibold text-foreground">Live testing coming soon</p>
-              <p className="mt-2 leading-relaxed">
-                Connecting your prompt to a live model with AI-powered feedback
-                is the next milestone. For now, save your work — the editor
-                preserves your variables and structure.
+            <div
+              className="rounded-xl border bg-[var(--color-surface)] p-5"
+              style={{
+                borderColor: feedback
+                  ? `color-mix(in oklab, ${day.accentColor} 45%, var(--color-border))`
+                  : "var(--color-border)",
+              }}
+            >
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                <ShieldCheck className="h-3.5 w-3.5" style={{ color: day.accentColor }} />
+                Validation agent
+              </div>
+              {!feedback && !loading && (
+                <p className="mt-3 text-sm leading-relaxed text-[var(--color-text-muted)]">
+                  Write your prompt, then click{" "}
+                  <span className="font-semibold text-foreground">Get AI feedback</span>. The agent
+                  reviews your draft against today's rubric only — it will suggest, question, and
+                  critique, but it will <em>not</em> write the prompt for you.
+                </p>
+              )}
+              {loading && (
+                <p className="mt-3 flex items-center gap-2 text-sm text-[var(--color-text-muted)]">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" /> Analyzing against Day{" "}
+                  {day.dayNumber} rubric…
+                </p>
+              )}
+              {feedback && (
+                <div className="prose prose-invert prose-sm mt-3 max-w-none text-sm leading-relaxed text-foreground/90 prose-headings:text-foreground prose-strong:text-foreground prose-code:text-amber-400 prose-code:before:content-none prose-code:after:content-none">
+                  <ReactMarkdown>{feedback}</ReactMarkdown>
+                </div>
+              )}
+              <p className="mt-4 border-t border-border/60 pt-3 text-[11px] text-[var(--color-text-faint)]">
+                Scoped to Day {day.dayNumber} · {day.theme}. Context from other lessons is not
+                shared.
               </p>
             </div>
           </div>
