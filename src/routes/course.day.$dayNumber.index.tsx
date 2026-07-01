@@ -6,7 +6,7 @@ import { PromptBlock } from "@/components/PromptBlock";
 import { curriculum, getDay, type CurriculumDay } from "@/lib/curriculum";
 import { useProgress } from "@/lib/progress-store";
 
-export const Route = createFileRoute("/course/day/$dayNumber")({
+export const Route = createFileRoute("/course/day/$dayNumber/")({
   loader: ({ params }) => {
     const day = getDay(Number(params.dayNumber));
     if (!day) throw notFound();
