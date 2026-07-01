@@ -198,9 +198,11 @@ function DayPage() {
               <Link
                 to="/course/day/$dayNumber/practice"
                 params={{ dayNumber: String(day.dayNumber) }}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg border border-border px-5 py-3 text-sm font-semibold transition-colors hover:bg-[var(--color-surface)]"
               >
-                Practice <ArrowRight className="h-4 w-4" />
+                Practice in new tab <ArrowRight className="h-4 w-4" />
               </Link>
               {!scrolledEnough && status !== "completed" && (
                 <span className="text-xs text-[var(--color-text-faint)]">
